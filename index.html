@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Master Institut — Portal HR, Jadwal & Absensi</title>
+  <link rel="icon" type="image/jpeg" href="./assets/logo-master-institut.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="min-h-screen">
+
+  <!-- GLOBAL LOADING OVERLAY -->
+  <div id="global-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0b0c36]/95 text-white transition-opacity duration-200">
+    <img src="./assets/logo-master-institut.jpg" alt="Master Institut" class="w-24 h-24 rounded-2xl object-cover shadow-2xl border-2 border-sky-400/50 mb-4" />
+    <div class="w-9 h-9 border-4 border-sky-400/30 border-t-sky-400 rounded-full animate-spin mb-3"></div>
+    <p id="loader-text" class="text-sm font-medium text-sky-100">Memuat portal Master Institut...</p>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto z-[60] flex flex-col gap-2 sm:max-w-sm"></div>
+
+  <!-- ==================== LOGIN VIEW ==================== -->
+  <section id="login-view" class="hidden min-h-screen mi-login-bg flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
+      <div class="bg-[#12134d] px-8 pt-8 pb-7 text-center relative">
+        <div class="inline-flex p-1.5 rounded-2xl bg-white/10 border border-sky-400/30 shadow-lg mb-3">
+          <img src="./assets/logo-master-institut.jpg" alt="Logo Master Institut" class="w-24 h-24 rounded-xl object-cover" />
+        </div>
+        <h1 class="text-xl font-extrabold text-white tracking-tight">Portal Operasional & HR</h1>
+        <p class="text-xs text-amber-400 font-semibold mt-0.5 tracking-wide">Master Institut • Berprestasi dan Berakhlak Terpuji</p>
+      </div>
+
+      <form id="login-form" class="p-7 sm:p-8 space-y-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username atau Email</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="contoh: hr.pimpinan atau abi" class="mi-input pl-10" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password Anda" class="mi-input pl-10 pr-10" />
+            <button type="button" id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="login-remember" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span class="text-sm text-slate-600 font-medium">Ingat login (30 hari)</span>
+          </label>
+          <span class="text-xs text-slate-400">Pusat • Hasmi • Baron</span>
+        </div>
+
+        <div id="login-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <button type="submit" id="login-submit-btn" class="mi-btn-primary w-full py-3 text-sm shadow-lg">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk ke Portal</span>
+        </button>
+
+        <p class="text-[11px] text-center text-slate-400 pt-1">
+          Lupa password? Hubungi Pimpinan / HR untuk reset akun.
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-view" class="hidden min-h-screen flex bg-[#f1f5fb]">
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR (gunakan 100dvh agar tombol Logout tidak pernah terpotong di browser HP) -->
+    <aside id="sidebar" class="mi-sidebar fixed lg:sticky top-0 left-0 z-40 h-[100dvh] w-72 max-w-[82vw] shrink-0 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex items-center gap-3 shrink-0">
+        <img src="./assets/logo-master-institut.jpg" alt="Master Institut" class="w-11 h-11 rounded-xl object-cover border border-sky-400/40 shrink-0" />
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm tracking-tight text-white truncate">Master Institut</div>
+          <div class="text-[11px] text-amber-400 font-semibold truncate">HR, Jadwal & Absensi</div>
+        </div>
+        <button id="close-sidebar-btn" class="ml-auto lg:hidden text-sky-200 hover:text-white p-1.5 rounded-lg bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- User Summary Pill -->
+      <div class="px-4 py-3 border-b border-white/10 shrink-0">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <div id="sidebar-user-name" class="text-sm font-bold text-white truncate">-</div>
+          <div id="sidebar-user-role" class="text-[11px] text-sky-300 font-medium mt-0.5 truncate">-</div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3.5 space-y-1 min-h-0"></nav>
+
+      <!-- Footer Actions (selalu terlihat di bawah dengan safe-area) -->
+      <div class="p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t border-white/10 space-y-1.5 shrink-0 bg-[#0d0f42]/80">
+        <button id="btn-open-change-pass" class="mi-nav-item text-xs">
+          <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+          <span>Ganti Password</span>
+        </button>
+        <button id="btn-logout" class="mi-nav-item text-xs text-rose-200 bg-rose-500/15 hover:text-white hover:bg-rose-500/30 border border-rose-400/20">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+          <span>Keluar (Logout)</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 py-3 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 shrink-0" aria-label="Buka menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="page-title" class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 truncate">Beranda</h2>
+            <p id="page-subtitle" class="text-[11px] sm:text-xs text-slate-500 truncate">Ringkasan operasional Master Institut</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="live-clock" class="hidden md:flex items-center gap-1.5 text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-full">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>--:-- WIB</span>
+          </div>
+          <button id="btn-refresh-page" class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-blue-600 hover:border-blue-300" title="Muat ulang data">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <!-- Tombol Logout cepat di topbar (selalu mudah dijangkau di HP & Desktop) -->
+          <button id="btn-topbar-logout" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center gap-1.5 text-xs font-bold" title="Keluar (Logout)">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Keluar</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT AREA (extra bottom padding di HP untuk bottom nav) -->
+      <main id="main-content" class="flex-1 p-3.5 sm:p-5 lg:p-7 pb-24 lg:pb-8 max-w-7xl w-full mx-auto"></main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] flex items-center justify-around shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"></nav>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl sm:my-auto overflow-hidden">
+      <div class="bg-[#12134d] text-white px-5 sm:px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-sm sm:text-base truncate pr-3">Modal</h3>
+        <button id="modal-close-btn" class="text-sky-200 hover:text-white p-1 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 sm:p-6 max-h-[82dvh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- HIDDEN PRINT AREA FOR SLIP GAJI -->
+  <div id="print-slip-area" class="hidden"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
